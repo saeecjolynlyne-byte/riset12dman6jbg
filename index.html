@@ -1,1 +1,1497 @@
-index.html
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salfia Academic - Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fc;
+  color: #202b46;
+}
+
+header {
+  background: #ffffff;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px #00000010;
+}
+
+.logo {
+  color: #5264e8;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.hero {
+  background: linear-gradient(135deg,#5369ed,#8658d9);
+  color: white;
+  padding: 45px 22px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  line-height: 1.6;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px 20px;
+  background: #5968e8;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hero button {
+  margin-top: 22px;
+  background: white;
+  color: #5968e8;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+h2 {
+  margin-bottom: 17px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 13px;
+  margin-bottom: 30px;
+}
+
+.category {
+  background: white;
+  padding: 20px 12px;
+  border-radius: 14px;
+  text-align: center;
+  border: 1px solid #e9eaf3;
+  font-weight: bold;
+}
+
+.category span {
+  display: block;
+  font-size: 27px;
+  margin-bottom: 9px;
+}
+
+.quiz-box {
+  background: white;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+#quiz {
+  display: none;
+}
+
+#answers button {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  background: #f1f3fc;
+  color: #26324b;
+  border: 1px solid #e0e4f3;
+}
+
+#answers button:disabled {
+  opacity: 0.85;
+}
+
+#answers button.correct {
+  background: #d9f7e5;
+  border-color: #269b5c;
+}
+
+#answers button.wrong {
+  background: #ffe1e1;
+  border-color: #d94b4b;
+}
+
+#feedback {
+  margin-top: 18px;
+  line-height: 1.6;
+}
+
+#next {
+  margin-top: 18px;
+  display: none;
+}
+
+#result {
+  display: none;
+  text-align: center;
+}
+
+.timer {
+  color: #e15c53;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #7c8498;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Salfia Academic.</div>
+  <div>🎓 Quiz Center</div>
+</header>
+
+<section class="hero">
+  <h1>Explore Your Knowledge!</h1>
+  <p>Belajar menjadi lebih seru melalui permainan kuis edukasi.</p>
+  <button onclick="startQuiz()">Mulai Kuis Sekarang →</button>
+</section>
+
+<main class="container">
+
+  <section id="home">
+    <h2>📚 Kategori Pembelajaran</h2>
+
+    <div class="categories">
+      <div class="category"><span>🔢</span>Matematika</div>
+      <div class="category"><span>🔬</span>IPA</div>
+      <div class="category"><span>🌍</span>IPS</div>
+      <div class="category"><span>📖</span>Bahasa</div>
+      <div class="category"><span>🕌</span>Agama</div>
+      <div class="category"><span>💡</span>Pengetahuan Umum</div>
+    </div>
+
+    <div class="quiz-box">
+      <h2>✨ Siap Menguji Kemampuanmu?</h2>
+      <p>Jawab pertanyaan, kumpulkan skor, dan pelajari pembahasannya!</p>
+      <br>
+      <button onclick="startQuiz()">Mulai Permainan</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="quiz-box">
+    <p id="progress"></p>
+    <div class="timer" id="timer">⏱ Waktu: 15 detik</div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <div id="feedback"></div>
+    <button id="next" onclick="nextQuestion()">Soal Berikutnya →</button>
+  </section>
+
+  <section id="result" class="quiz-box">
+    <h2>🎉 Kuis Selesai!</h2>
+    <h1 id="score"></h1>
+    <p id="message"></p>
+    <br>
+    <button onclick="startQuiz()">Main Lagi</button>
+    <button onclick="location.reload()">Beranda</button>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 Salfia Academic. Learn, Play, and Grow.
+</footer>
+
+<script>
+const questions = [
+ {
+  q:"Berapakah hasil dari 12 × 8?",
+  a:["86","96","108","88"],
+  c:1,
+  e:"12 × 8 = 96."
+ },
+ {
+  q:"Apa nama planet terbesar dalam tata surya?",
+  a:["Mars","Bumi","Jupiter","Venus"],
+  c:2,
+  e:"Jupiter merupakan planet terbesar dalam tata surya."
+ },
+ {
+  q:"Siapa tokoh yang dikenal sebagai Bapak Pendidikan Indonesia?",
+  a:["Soekarno","Ki Hajar Dewantara","Mohammad Hatta","R.A. Kartini"],
+  c:1,
+  e:"Ki Hajar Dewantara dikenal sebagai Bapak Pendidikan Indonesia."
+ },
+ {
+  q:"Apa bahasa Inggris dari kata 'perpustakaan'?",
+  a:["Laboratory","Classroom","Library","Office"],
+  c:2,
+  e:"Perpustakaan dalam bahasa Inggris adalah Library."
+ },
+ {
+  q:"Apa nama kitab suci umat Islam?",
+  a:["Taurat","Injil","Zabur","Al-Qur'an"],
+  c:3,
+  e:"Kitab suci umat Islam adalah Al-Qur'an."
+ }
+];
+
+let current = 0;
+let points = 0;
+let time = 15;
+let clock;
+let answered = false;
+
+function startQuiz() {
+  current = 0;
+  points = 0;
+  document.getElementById("home").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  time = 15;
+
+  const item = questions[current];
+
+  document.getElementById("progress").textContent =
+    "Pertanyaan " + (current+1) + " dari " + questions.length;
+
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").style.display="none";
+
+  const area = document.getElementById("answers");
+  area.innerHTML="";
+
+  item.a.forEach((answer,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.onclick = ()=>checkAnswer(index);
+    area.appendChild(btn);
+  });
+
+  updateTimer();
+  clearInterval(clock);
+  clock = setInterval(()=>{
+    time--;
+    updateTimer();
+
+    if(time<=0) {
+      clearInterval(clock);
+      if(!answered) {
+        checkAnswer(-1);
+      }
+    }
+  },1000);
+}
+
+function updateTimer() {
+  document.getElementById("timer").textContent =
+    "⏱ Waktu: " + time + " detik";
+}
+
+function checkAnswer(index) {
+  if(answered) return;
+  answered = true;
+  clearInterval(clock);
+
+  const item = questions[current];
+  const buttons = document.querySelectorAll("#answers button");
+
+  buttons.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===item.c) btn.classList.add("correct");
+    else if(i===index) btn.classList.add("wrong");
+  });
+
+  if(index===item.c) {
+    points++;
+    document.getElementById("feedback").textContent =
+      "✅ Benar! " + item.e;
+  } else {
+    document.getElementById("feedback").textContent =
+      "❌ Belum tepat. " + item.e;
+  }
+
+  document.getElementById("next").style.display="inline-block";
+  document.getElementById("next").textContent =
+    current===questions.length-1 ? "Lihat Hasil →" : "Soal Berikutnya →";
+}
+
+function nextQuestion() {
+  if(!answered) return;
+
+  current++;
+
+  if(current<questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  clearInterval(clock);
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="block";
+
+  const finalScore = points/questions.length*100;
+
+  document.getElementById("score").textContent =
+    finalScore + " / 100";
+
+  document.getElementById("message").textContent =
+    "Kamu menjawab benar " + points + " dari " +
+    questions.length + " pertanyaan. Terus belajar!";
+}
+</script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salfia Academic - Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fc;
+  color: #202b46;
+}
+
+header {
+  background: #ffffff;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px #00000010;
+}
+
+.logo {
+  color: #5264e8;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.hero {
+  background: linear-gradient(135deg,#5369ed,#8658d9);
+  color: white;
+  padding: 45px 22px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  line-height: 1.6;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px 20px;
+  background: #5968e8;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hero button {
+  margin-top: 22px;
+  background: white;
+  color: #5968e8;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+h2 {
+  margin-bottom: 17px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 13px;
+  margin-bottom: 30px;
+}
+
+.category {
+  background: white;
+  padding: 20px 12px;
+  border-radius: 14px;
+  text-align: center;
+  border: 1px solid #e9eaf3;
+  font-weight: bold;
+}
+
+.category span {
+  display: block;
+  font-size: 27px;
+  margin-bottom: 9px;
+}
+
+.quiz-box {
+  background: white;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+#quiz {
+  display: none;
+}
+
+#answers button {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  background: #f1f3fc;
+  color: #26324b;
+  border: 1px solid #e0e4f3;
+}
+
+#answers button:disabled {
+  opacity: 0.85;
+}
+
+#answers button.correct {
+  background: #d9f7e5;
+  border-color: #269b5c;
+}
+
+#answers button.wrong {
+  background: #ffe1e1;
+  border-color: #d94b4b;
+}
+
+#feedback {
+  margin-top: 18px;
+  line-height: 1.6;
+}
+
+#next {
+  margin-top: 18px;
+  display: none;
+}
+
+#result {
+  display: none;
+  text-align: center;
+}
+
+.timer {
+  color: #e15c53;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #7c8498;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Salfia Academic.</div>
+  <div>🎓 Quiz Center</div>
+</header>
+
+<section class="hero">
+  <h1>Explore Your Knowledge!</h1>
+  <p>Belajar menjadi lebih seru melalui permainan kuis edukasi.</p>
+  <button onclick="startQuiz()">Mulai Kuis Sekarang →</button>
+</section>
+
+<main class="container">
+
+  <section id="home">
+    <h2>📚 Kategori Pembelajaran</h2>
+
+    <div class="categories">
+      <div class="category"><span>🔢</span>Matematika</div>
+      <div class="category"><span>🔬</span>IPA</div>
+      <div class="category"><span>🌍</span>IPS</div>
+      <div class="category"><span>📖</span>Bahasa</div>
+      <div class="category"><span>🕌</span>Agama</div>
+      <div class="category"><span>💡</span>Pengetahuan Umum</div>
+    </div>
+
+    <div class="quiz-box">
+      <h2>✨ Siap Menguji Kemampuanmu?</h2>
+      <p>Jawab pertanyaan, kumpulkan skor, dan pelajari pembahasannya!</p>
+      <br>
+      <button onclick="startQuiz()">Mulai Permainan</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="quiz-box">
+    <p id="progress"></p>
+    <div class="timer" id="timer">⏱ Waktu: 15 detik</div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <div id="feedback"></div>
+    <button id="next" onclick="nextQuestion()">Soal Berikutnya →</button>
+  </section>
+
+  <section id="result" class="quiz-box">
+    <h2>🎉 Kuis Selesai!</h2>
+    <h1 id="score"></h1>
+    <p id="message"></p>
+    <br>
+    <button onclick="startQuiz()">Main Lagi</button>
+    <button onclick="location.reload()">Beranda</button>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 Salfia Academic. Learn, Play, and Grow.
+</footer>
+
+<script>
+const questions = [
+ {
+  q:"Berapakah hasil dari 12 × 8?",
+  a:["86","96","108","88"],
+  c:1,
+  e:"12 × 8 = 96."
+ },
+ {
+  q:"Apa nama planet terbesar dalam tata surya?",
+  a:["Mars","Bumi","Jupiter","Venus"],
+  c:2,
+  e:"Jupiter merupakan planet terbesar dalam tata surya."
+ },
+ {
+  q:"Siapa tokoh yang dikenal sebagai Bapak Pendidikan Indonesia?",
+  a:["Soekarno","Ki Hajar Dewantara","Mohammad Hatta","R.A. Kartini"],
+  c:1,
+  e:"Ki Hajar Dewantara dikenal sebagai Bapak Pendidikan Indonesia."
+ },
+ {
+  q:"Apa bahasa Inggris dari kata 'perpustakaan'?",
+  a:["Laboratory","Classroom","Library","Office"],
+  c:2,
+  e:"Perpustakaan dalam bahasa Inggris adalah Library."
+ },
+ {
+  q:"Apa nama kitab suci umat Islam?",
+  a:["Taurat","Injil","Zabur","Al-Qur'an"],
+  c:3,
+  e:"Kitab suci umat Islam adalah Al-Qur'an."
+ }
+];
+
+let current = 0;
+let points = 0;
+let time = 15;
+let clock;
+let answered = false;
+
+function startQuiz() {
+  current = 0;
+  points = 0;
+  document.getElementById("home").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  time = 15;
+
+  const item = questions[current];
+
+  document.getElementById("progress").textContent =
+    "Pertanyaan " + (current+1) + " dari " + questions.length;
+
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").style.display="none";
+
+  const area = document.getElementById("answers");
+  area.innerHTML="";
+
+  item.a.forEach((answer,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.onclick = ()=>checkAnswer(index);
+    area.appendChild(btn);
+  });
+
+  updateTimer();
+  clearInterval(clock);
+  clock = setInterval(()=>{
+    time--;
+    updateTimer();
+
+    if(time<=0) {
+      clearInterval(clock);
+      if(!answered) {
+        checkAnswer(-1);
+      }
+    }
+  },1000);
+}
+
+function updateTimer() {
+  document.getElementById("timer").textContent =
+    "⏱ Waktu: " + time + " detik";
+}
+
+function checkAnswer(index) {
+  if(answered) return;
+  answered = true;
+  clearInterval(clock);
+
+  const item = questions[current];
+  const buttons = document.querySelectorAll("#answers button");
+
+  buttons.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===item.c) btn.classList.add("correct");
+    else if(i===index) btn.classList.add("wrong");
+  });
+
+  if(index===item.c) {
+    points++;
+    document.getElementById("feedback").textContent =
+      "✅ Benar! " + item.e;
+  } else {
+    document.getElementById("feedback").textContent =
+      "❌ Belum tepat. " + item.e;
+  }
+
+  document.getElementById("next").style.display="inline-block";
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salfia Academic - Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fc;
+  color: #202b46;
+}
+
+header {
+  background: #ffffff;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px #00000010;
+}
+
+.logo {
+  color: #5264e8;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.hero {
+  background: linear-gradient(135deg,#5369ed,#8658d9);
+  color: white;
+  padding: 45px 22px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  line-height: 1.6;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px 20px;
+  background: #5968e8;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hero button {
+  margin-top: 22px;
+  background: white;
+  color: #5968e8;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+h2 {
+  margin-bottom: 17px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 13px;
+  margin-bottom: 30px;
+}
+
+.category {
+  background: white;
+  padding: 20px 12px;
+  border-radius: 14px;
+  text-align: center;
+  border: 1px solid #e9eaf3;
+  font-weight: bold;
+}
+
+.category span {
+  display: block;
+  font-size: 27px;
+  margin-bottom: 9px;
+}
+
+.quiz-box {
+  background: white;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+#quiz {
+  display: none;
+}
+
+#answers button {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  background: #f1f3fc;
+  color: #26324b;
+  border: 1px solid #e0e4f3;
+}
+
+#answers button:disabled {
+  opacity: 0.85;
+}
+
+#answers button.correct {
+  background: #d9f7e5;
+  border-color: #269b5c;
+}
+
+#answers button.wrong {
+  background: #ffe1e1;
+  border-color: #d94b4b;
+}
+
+#feedback {
+  margin-top: 18px;
+  line-height: 1.6;
+}
+
+#next {
+  margin-top: 18px;
+  display: none;
+}
+
+#result {
+  display: none;
+  text-align: center;
+}
+
+.timer {
+  color: #e15c53;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #7c8498;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Salfia Academic.</div>
+  <div>🎓 Quiz Center</div>
+</header>
+
+<section class="hero">
+  <h1>Explore Your Knowledge!</h1>
+  <p>Belajar menjadi lebih seru melalui permainan kuis edukasi.</p>
+  <button onclick="startQuiz()">Mulai Kuis Sekarang →</button>
+</section>
+
+<main class="container">
+
+  <section id="home">
+    <h2>📚 Kategori Pembelajaran</h2>
+
+    <div class="categories">
+      <div class="category"><span>🔢</span>Matematika</div>
+      <div class="category"><span>🔬</span>IPA</div>
+      <div class="category"><span>🌍</span>IPS</div>
+      <div class="category"><span>📖</span>Bahasa</div>
+      <div class="category"><span>🕌</span>Agama</div>
+      <div class="category"><span>💡</span>Pengetahuan Umum</div>
+    </div>
+
+    <div class="quiz-box">
+      <h2>✨ Siap Menguji Kemampuanmu?</h2>
+      <p>Jawab pertanyaan, kumpulkan skor, dan pelajari pembahasannya!</p>
+      <br>
+      <button onclick="startQuiz()">Mulai Permainan</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="quiz-box">
+    <p id="progress"></p>
+    <div class="timer" id="timer">⏱ Waktu: 15 detik</div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <div id="feedback"></div>
+    <button id="next" onclick="nextQuestion()">Soal Berikutnya →</button>
+  </section>
+
+  <section id="result" class="quiz-box">
+    <h2>🎉 Kuis Selesai!</h2>
+    <h1 id="score"></h1>
+    <p id="message"></p>
+    <br>
+    <button onclick="startQuiz()">Main Lagi</button>
+    <button onclick="location.reload()">Beranda</button>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 Salfia Academic. Learn, Play, and Grow.
+</footer>
+
+<script>
+const questions = [
+ {
+  q:"Berapakah hasil dari 12 × 8?",
+  a:["86","96","108","88"],
+  c:1,
+  e:"12 × 8 = 96."
+ },
+ {
+  q:"Apa nama planet terbesar dalam tata surya?",
+  a:["Mars","Bumi","Jupiter","Venus"],
+  c:2,
+  e:"Jupiter merupakan planet terbesar dalam tata surya."
+ },
+ {
+  q:"Siapa tokoh yang dikenal sebagai Bapak Pendidikan Indonesia?",
+  a:["Soekarno","Ki Hajar Dewantara","Mohammad Hatta","R.A. Kartini"],
+  c:1,
+  e:"Ki Hajar Dewantara dikenal sebagai Bapak Pendidikan Indonesia."
+ },
+ {
+  q:"Apa bahasa Inggris dari kata 'perpustakaan'?",
+  a:["Laboratory","Classroom","Library","Office"],
+  c:2,
+  e:"Perpustakaan dalam bahasa Inggris adalah Library."
+ },
+ {
+  q:"Apa nama kitab suci umat Islam?",
+  a:["Taurat","Injil","Zabur","Al-Qur'an"],
+  c:3,
+  e:"Kitab suci umat Islam adalah Al-Qur'an."
+ }
+];
+
+let current = 0;
+let points = 0;
+let time = 15;
+let clock;
+let answered = false;
+
+function startQuiz() {
+  current = 0;
+  points = 0;
+  document.getElementById("home").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  time = 15;
+
+  const item = questions[current];
+
+  document.getElementById("progress").textContent =
+    "Pertanyaan " + (current+1) + " dari " + questions.length;
+
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").style.display="none";
+
+  const area = document.getElementById("answers");
+  area.innerHTML="";
+
+  item.a.forEach((answer,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.onclick = ()=>checkAnswer(index);
+    area.appendChild(btn);
+  });
+
+  updateTimer();
+  clearInterval(clock);
+  clock = setInterval(()=>{
+    time--;
+    updateTimer();
+
+    if(time<=0) {
+      clearInterval(clock);
+      if(!answered) {
+        checkAnswer(-1);
+      }
+    }
+  },1000);
+}
+
+function updateTimer() {
+  document.getElementById("timer").textContent =
+    "⏱ Waktu: " + time + " detik";
+}
+
+function checkAnswer(index) {
+  if(answered) return;
+  answered = true;
+  clearInterval(clock);
+
+  const item = questions[current];
+  const buttons = document.querySelectorAll("#answers button");
+
+  buttons.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===item.c) btn.classList.add("correct");
+    else if(i===index) btn.classList.add("wrong");
+  });
+
+  if(index===item.c) {
+    points++;
+    document.getElementById("feedback").textContent =
+      "✅ Benar! " + item.e;
+  } else {
+    document.getElementById("feedback").textContent =
+      
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Salfia Academic - Quiz</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fc;
+  color: #202b46;
+}
+
+header {
+  background: #ffffff;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 10px #00000010;
+}
+
+.logo {
+  color: #5264e8;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.hero {
+  background: linear-gradient(135deg,#5369ed,#8658d9);
+  color: white;
+  padding: 45px 22px;
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  line-height: 1.6;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px 20px;
+  background: #5968e8;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.hero button {
+  margin-top: 22px;
+  background: white;
+  color: #5968e8;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+h2 {
+  margin-bottom: 17px;
+}
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 13px;
+  margin-bottom: 30px;
+}
+
+.category {
+  background: white;
+  padding: 20px 12px;
+  border-radius: 14px;
+  text-align: center;
+  border: 1px solid #e9eaf3;
+  font-weight: bold;
+}
+
+.category span {
+  display: block;
+  font-size: 27px;
+  margin-bottom: 9px;
+}
+
+.quiz-box {
+  background: white;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 3px 15px #00000008;
+}
+
+#quiz {
+  display: none;
+}
+
+#answers button {
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  background: #f1f3fc;
+  color: #26324b;
+  border: 1px solid #e0e4f3;
+}
+
+#answers button:disabled {
+  opacity: 0.85;
+}
+
+#answers button.correct {
+  background: #d9f7e5;
+  border-color: #269b5c;
+}
+
+#answers button.wrong {
+  background: #ffe1e1;
+  border-color: #d94b4b;
+}
+
+#feedback {
+  margin-top: 18px;
+  line-height: 1.6;
+}
+
+#next {
+  margin-top: 18px;
+  display: none;
+}
+
+#result {
+  display: none;
+  text-align: center;
+}
+
+.timer {
+  color: #e15c53;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #7c8498;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Salfia Academic.</div>
+  <div>🎓 Quiz Center</div>
+</header>
+
+<section class="hero">
+  <h1>Explore Your Knowledge!</h1>
+  <p>Belajar menjadi lebih seru melalui permainan kuis edukasi.</p>
+  <button onclick="startQuiz()">Mulai Kuis Sekarang →</button>
+</section>
+
+<main class="container">
+
+  <section id="home">
+    <h2>📚 Kategori Pembelajaran</h2>
+
+    <div class="categories">
+      <div class="category"><span>🔢</span>Matematika</div>
+      <div class="category"><span>🔬</span>IPA</div>
+      <div class="category"><span>🌍</span>IPS</div>
+      <div class="category"><span>📖</span>Bahasa</div>
+      <div class="category"><span>🕌</span>Agama</div>
+      <div class="category"><span>💡</span>Pengetahuan Umum</div>
+    </div>
+
+    <div class="quiz-box">
+      <h2>✨ Siap Menguji Kemampuanmu?</h2>
+      <p>Jawab pertanyaan, kumpulkan skor, dan pelajari pembahasannya!</p>
+      <br>
+      <button onclick="startQuiz()">Mulai Permainan</button>
+    </div>
+  </section>
+
+  <section id="quiz" class="quiz-box">
+    <p id="progress"></p>
+    <div class="timer" id="timer">⏱ Waktu: 15 detik</div>
+    <h2 id="question"></h2>
+    <div id="answers"></div>
+    <div id="feedback"></div>
+    <button id="next" onclick="nextQuestion()">Soal Berikutnya →</button>
+  </section>
+
+  <section id="result" class="quiz-box">
+    <h2>🎉 Kuis Selesai!</h2>
+    <h1 id="score"></h1>
+    <p id="message"></p>
+    <br>
+    <button onclick="startQuiz()">Main Lagi</button>
+    <button onclick="location.reload()">Beranda</button>
+  </section>
+
+</main>
+
+<footer>
+  © 2026 Salfia Academic. Learn, Play, and Grow.
+</footer>
+
+<script>
+const questions = [
+ {
+  q:"Berapakah hasil dari 12 × 8?",
+  a:["86","96","108","88"],
+  c:1,
+  e:"12 × 8 = 96."
+ },
+ {
+  q:"Apa nama planet terbesar dalam tata surya?",
+  a:["Mars","Bumi","Jupiter","Venus"],
+  c:2,
+  e:"Jupiter merupakan planet terbesar dalam tata surya."
+ },
+ {
+  q:"Siapa tokoh yang dikenal sebagai Bapak Pendidikan Indonesia?",
+  a:["Soekarno","Ki Hajar Dewantara","Mohammad Hatta","R.A. Kartini"],
+  c:1,
+  e:"Ki Hajar Dewantara dikenal sebagai Bapak Pendidikan Indonesia."
+ },
+ {
+  q:"Apa bahasa Inggris dari kata 'perpustakaan'?",
+  a:["Laboratory","Classroom","Library","Office"],
+  c:2,
+  e:"Perpustakaan dalam bahasa Inggris adalah Library."
+ },
+ {
+  q:"Apa nama kitab suci umat Islam?",
+  a:["Taurat","Injil","Zabur","Al-Qur'an"],
+  c:3,
+  e:"Kitab suci umat Islam adalah Al-Qur'an."
+ }
+];
+
+let current = 0;
+let points = 0;
+let time = 15;
+let clock;
+let answered = false;
+
+function startQuiz() {
+  current = 0;
+  points = 0;
+  document.getElementById("home").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  time = 15;
+
+  const item = questions[current];
+
+  document.getElementById("progress").textContent =
+    "Pertanyaan " + (current+1) + " dari " + questions.length;
+
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").style.display="none";
+
+  const area = document.getElementById("answers");
+  area.innerHTML="";
+
+  item.a.forEach((answer,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.onclick = ()=>checkAnswer(index);
+    area.appendChild(btn);
+  });
+
+  updateTimer();
+  clearInterval(clock);
+  clock = setInterval(()=>{
+    time--;
+    updateTimer();
+
+    if(time<=0) {
+      clearInterval(clock);
+      if(!answered) {
+        checkAnswer(-1);
+      }
+    }
+  },1000);
+}
+
+function updateTimer() {
+  document.getElementById("timer").textContent =
+    "⏱ Waktu: " + time + " detik";
+}
+
+function checkAnswer(index) {
+  if(answered) return;
+  answered = true;
+  clearInterval(clock);
+
+  const item = questions[current];
+  const buttons = document.querySelectorAll("#answers button");
+
+  buttons.forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===item.c) btn.classList.add("correct");
+    else if(i===index) btn.classList.add("wrong");
+  });
+
+  if(index===item.c) {
+    points++;
+    document.getElementById("feedback").textContent =
+      "✅ Benar! " + item.e;
+  } else {
+    document.getElementById("feedback").textContent =
+      "❌ Belum tepat. " + item.e;
+  }
+
+  document.getElementById("next").style.display="inline-block";
+  document.getElementById("next").textContent =
+    current===questions.length-1 ? "Lihat Hasil →" : "Soal Berikutnya →";
+}
+
+function nextQuestion() {
+  if(!answered) return;
+
+  current++;
+
+  if(current<questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  clearInterval(clock);
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="block";
+
+  const finalScore = points/questions.length*100;
+
+  document.getElementById("score").textContent =
+    finalScore + " / 100";
+
+  document.getElementById("message").textContent =
+    "Kamu menjawab benar " + points + " dari " +
+    questions.length + " pertanyaan. Terus belajar!";
+}
+</script>
+
+</body>
+</html>
+"❌ Belum tepat. " + item.e;
+  }
+
+  document.getElementById("next").style.display="inline-block";
+  document.getElementById("next").textContent =
+    current===questions.length-1 ? "Lihat Hasil →" : "Soal Berikutnya →";
+}
+
+function nextQuestion() {
+  if(!answered) return;
+
+  current++;
+
+  if(current<questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  clearInterval(clock);
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="block";
+
+  const finalScore = points/questions.length*100;
+
+  document.getElementById("score").textContent =
+    finalScore + " / 100";
+
+  document.getElementById("message").textContent =
+    "Kamu menjawab benar " + points + " dari " +
+    questions.length + " pertanyaan. Terus belajar!";
+}
+</script>
+
+</body>
+</html>
+  document.getElementById("next").textContent =
+    current===questions.length-1 ? "Lihat Hasil →" : "Soal Berikutnya →";
+}
+
+function nextQuestion() {
+  if(!answered) return;
+
+  current++;
+
+  if(current<questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  clearInterval(clock);
+  document.getElementById("quiz").style.display="none";
+  document.getElementById("result").style.display="block";
+
+  const finalScore = points/questions.length*100;
+
+  document.getElementById("score").textContent =
+    finalScore + " / 100";
+
+  document.getElementById("message").textContent =
+    "Kamu menjawab benar " + points + " dari " +
+    questions.length + " pertanyaan. Terus belajar!";
+}
+</script>
+
+</body>
+</html>
+
