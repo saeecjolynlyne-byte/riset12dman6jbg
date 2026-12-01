@@ -294,51 +294,80 @@ let clock;
 let answered = false;
 
 function startQuiz() {
-  current = 0;
-  points = 0;
-  document.getElementById("home").style.display="none";
-  document.getElementById("result").style.display="none";
-  document.getElementById("quiz").style.display="block";
-  showQuestion();
+    current = 0;
+    points = 0;
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("result").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+
+    showQuestion();
 }
+
 
 function showQuestion() {
-  answered = false;
-  time = 15;
+    answered = false;
+    time = 15;
 
-  const item = questions[current];
+    const item = questions[current];
 
-  document.getElementById("progress").textContent =
-    "Pertanyaan " + (current+1) + " dari " + questions.length;
+    if (!item) {
+        alert("Soal tidak ditemukan!");
+        return;
+    }
 
-  document.getElementById("question").textContent = item.q;
-  document.getElementById("feedback").textContent = "";
-  document.getElementById("next").style.display="none";
+    const progress = document.getElementById("progress");
+    const question = document.getElementById("question");
+    const feedback = document.getElementById("feedback");
+    const next = document.getElementById("next");
+    const area = document.getElementById("answers");
 
-  const area = document.getElementById("answers");
-  area.innerHTML="";
+    if (!progress || !question || !feedback || !next || !area) {
+        alert("Ada ID HTML yang tidak ditemukan. Periksa bagian HTML kuis.");
+        return;
+    }
 
-  item.a.forEach((answer,index)=>{
-    const btn = document.createElement("button");
-    btn.textContent = answer;
-    btn.onclick = ()=>checkAnswer(index);
-    area.appendChild(btn);
-  });
+    progress.textContent =
+        "Pertanyaan " + (current + 1) +
+        " dari " + questions.length;
 
-  updateTimer();
-  clearInterval(clock);
-  clock = setInterval(()=>{
-    time--;
+    question.textContent = item.q;
+    feedback.textContent = "";
+    next.style.display = "none";
+
+    area.innerHTML = "";
+
+    item.a.forEach((answer, index) => {
+        const btn = document.createElement("button");
+
+        btn.textContent = answer;
+        btn.type = "button";
+
+        btn.onclick = function() {
+            checkAnswer(index);
+        };
+
+        area.appendChild(btn);
+    });
+
+    clearInterval(clock);
+
     updateTimer();
 
-    if(time<=0) {
-      clearInterval(clock);
-      if(!answered) {
-        checkAnswer(-1);
-      }
-    }
-  },1000);
+    clock = setInterval(function() {
+        time--;
+        updateTimer();
+
+        if (time <= 0) {
+            clearInterval(clock);
+
+            if (!answered) {
+                checkAnswer(-1);
+            }
+        }
+    }, 1000);
 }
+
 
 function updateTimer() {
   document.getElementById("timer").textContent =
