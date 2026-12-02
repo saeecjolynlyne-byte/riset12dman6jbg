@@ -1,10 +1,11 @@
 
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Riset 12-D MAN6JBG- Quiz</title>
+<title>Riset 12-D - Quiz</title>
 
 <style>
 * {
@@ -166,7 +167,7 @@ footer {
 <body>
 
 <header>
-  <div class="logo">Riset 12-D MAN6JBG.</div>
+  <div class="logo">Riset12dman6jbg.</div>
   <div>🎓 Quiz Center</div>
 </header>
 
@@ -253,38 +254,7 @@ const questions = [
   a:["Taurat","Injil","Zabur","Al-Qur'an"],
   c:3,
   e:"Kitab suci umat Islam adalah Al-Qur'an."
- },
- {
-  q:"Apa nama ibukota dari Korea Utaea?",
-  a:["Pyongyan","Seoul","Manila","Busan"],
-  c:0,
-  e:"Ibukota Korea Utara adalah Pyongyang."
- },
- {
-  q:"Tahun berapa Oxford University berdiri?",
-  a:["1056","1096", "1090", "1086"],
-  c:1,
-  e:"Oxford University berdiri pada 1096."
- },
- {
-  q:"Berapa hasil dari 1078 ÷ 14?"
-  a:["75", "76","77","79"],
-  c:2,
-  e:"1078 ÷ 14 = 77."
- },
- {
-  q:"Negara terluas di dunia adalah?",
-  a:"["Indonesia","China","Rusia","Mongol Empire"],
-  c:2,
-  e:"Negara terluas di dunia adalah Rusia."
- },
- {
-  q:"Tokoh pahlawan Cut Nyak Dhien berasal dari daerah?",
-  a:"["Jawa Timur","Aceh","Kalimantan Selatan","Maluku Utara"],
-  c:1,
-  e:"Cut Nyak Dhien merupakan pahlawan perempuan yanv berasal dari provinsi Aceh."
  }
-    
 ];
 
 let current = 0;
@@ -294,80 +264,51 @@ let clock;
 let answered = false;
 
 function startQuiz() {
-    current = 0;
-    points = 0;
-
-    document.getElementById("home").style.display = "none";
-    document.getElementById("result").style.display = "none";
-    document.getElementById("quiz").style.display = "block";
-
-    showQuestion();
+  current = 0;
+  points = 0;
+  document.getElementById("home").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("quiz").style.display="block";
+  showQuestion();
 }
-
 
 function showQuestion() {
-    answered = false;
-    time = 15;
+  answered = false;
+  time = 15;
 
-    const item = questions[current];
+  const item = questions[current];
 
-    if (!item) {
-        alert("Soal tidak ditemukan!");
-        return;
-    }
+  document.getElementById("progress").textContent =
+    "Pertanyaan " + (current+1) + " dari " + questions.length;
 
-    const progress = document.getElementById("progress");
-    const question = document.getElementById("question");
-    const feedback = document.getElementById("feedback");
-    const next = document.getElementById("next");
-    const area = document.getElementById("answers");
+  document.getElementById("question").textContent = item.q;
+  document.getElementById("feedback").textContent = "";
+  document.getElementById("next").style.display="none";
 
-    if (!progress || !question || !feedback || !next || !area) {
-        alert("Ada ID HTML yang tidak ditemukan. Periksa bagian HTML kuis.");
-        return;
-    }
+  const area = document.getElementById("answers");
+  area.innerHTML="";
 
-    progress.textContent =
-        "Pertanyaan " + (current + 1) +
-        " dari " + questions.length;
+  item.a.forEach((answer,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = answer;
+    btn.onclick = ()=>checkAnswer(index);
+    area.appendChild(btn);
+  });
 
-    question.textContent = item.q;
-    feedback.textContent = "";
-    next.style.display = "none";
-
-    area.innerHTML = "";
-
-    item.a.forEach((answer, index) => {
-        const btn = document.createElement("button");
-
-        btn.textContent = answer;
-        btn.type = "button";
-
-        btn.onclick = function() {
-            checkAnswer(index);
-        };
-
-        area.appendChild(btn);
-    });
-
-    clearInterval(clock);
-
+  updateTimer();
+  clearInterval(clock);
+  clock = setInterval(()=>{
+    time--;
     updateTimer();
 
-    clock = setInterval(function() {
-        time--;
-        updateTimer();
-
-        if (time <= 0) {
-            clearInterval(clock);
-
-            if (!answered) {
-                checkAnswer(-1);
-            }
-        }
-    }, 1000);
+    if(time<=0) {
+      clearInterval(clock);
+      if(!answered) {
+        checkAnswer(-1);
+      }
+    }
+  },1000);
 }
-
 
 function updateTimer() {
   document.getElementById("timer").textContent =
@@ -432,5 +373,4 @@ function showResult() {
 
 </body>
 </html>
-
-
+t.
